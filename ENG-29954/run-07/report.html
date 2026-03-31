@@ -1,0 +1,487 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API Test Report — qa6 — PASS</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #e2e8f0; padding: 24px; line-height: 1.5; }
+    .header { background: #1e293b; border-radius: 12px; padding: 24px; margin-bottom: 24px; border-left: 4px solid #22c55e; }
+    .header h1 { font-size: 20px; margin-bottom: 12px; }
+    .verdict { font-size: 32px; font-weight: 700; color: #22c55e; }
+    .meta { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 12px; color: #94a3b8; font-size: 14px; }
+    .meta span { display: flex; align-items: center; gap: 6px; }
+    .stats { display: flex; gap: 16px; margin-top: 16px; }
+    .stat { background: #0f172a; border-radius: 8px; padding: 12px 20px; text-align: center; }
+    .stat-value { font-size: 24px; font-weight: 700; }
+    .stat-label { font-size: 12px; color: #94a3b8; text-transform: uppercase; }
+    .section { margin-bottom: 24px; }
+    .section h2 { font-size: 16px; color: #94a3b8; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .suite { background: #1e293b; border-radius: 8px; margin-bottom: 8px; }
+    .suite > summary { padding: 12px 16px; cursor: pointer; display: flex; align-items: center; gap: 12px; list-style: none; }
+    .suite > summary::-webkit-details-marker { display: none; }
+    .suite > summary::before { content: "▶"; font-size: 10px; color: #64748b; transition: transform 0.2s; }
+    .suite[open] > summary::before { transform: rotate(90deg); }
+    .suite-verdict { font-weight: 700; min-width: 40px; }
+    .suite-name { font-weight: 600; }
+    .suite-meta { color: #64748b; font-size: 13px; margin-left: auto; }
+    .suite-desc { padding: 0 16px 8px; color: #94a3b8; font-size: 13px; }
+    .steps-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .steps-table th { text-align: left; padding: 6px 12px; color: #64748b; border-bottom: 1px solid #334155; font-weight: 500; }
+    .steps-table td { padding: 6px 12px; border-bottom: 1px solid #1e293b; vertical-align: top; }
+    .step-fail { background: rgba(239,68,68,0.05); }
+    .badge { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .badge-http { background: #1e3a5f; color: #60a5fa; }
+    .badge-sql { background: #1e3a2f; color: #4ade80; }
+    .badge-ff { background: #3a2f1e; color: #fbbf24; }
+    .mono { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 12px; }
+    code { background: #334155; padding: 1px 4px; border-radius: 3px; font-size: 12px; }
+    .error-msg { color: #fca5a5; font-size: 12px; }
+    .error-cat { display: inline-block; background: #7f1d1d; color: #fecaca; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 500; }
+    .assertion { color: #fca5a5; font-size: 12px; margin-top: 2px; font-family: monospace; }
+    .details-cell { max-width: 500px; }
+    .response-body { margin-top: 4px; }
+    .response-body summary { color: #64748b; font-size: 12px; cursor: pointer; }
+    .response-body pre { background: #0f172a; padding: 8px; border-radius: 4px; font-size: 11px; max-height: 200px; overflow: auto; margin-top: 4px; white-space: pre-wrap; word-break: break-all; }
+    .summary-table { background: #1e293b; border-radius: 8px; border-collapse: collapse; }
+    .summary-table th { text-align: left; padding: 8px 16px; color: #64748b; border-bottom: 1px solid #334155; }
+    .summary-table td { padding: 8px 16px; border-bottom: 1px solid #334155; }
+    .footer { text-align: center; color: #475569; font-size: 12px; margin-top: 32px; }
+    .resp-label { font-size: 11px; color: #64748b; font-weight: 600; }
+    .resp-error { font-size: 12px; color: #fca5a5; }
+    .resp-success { font-size: 12px; color: #86efac; }
+    .resp-neutral { font-size: 12px; color: #94a3b8; }
+    .resp-terms { font-size: 11px; color: #475569; display: block; margin-top: 1px; }
+    .ac-section { background: #1e293b; border-radius: 12px; padding: 20px 24px; margin-bottom: 24px; border-left: 4px solid #f59e0b; }
+    .ac-section h2 { font-size: 14px; color: #f59e0b; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    .ac-section h2::before { content: "★"; }
+    .ac-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+    .ac-card { background: #0f172a; border-radius: 8px; padding: 12px 14px; border: 1px solid #334155; }
+    .ac-card-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .ac-num { background: #f59e0b; color: #0f172a; font-weight: 700; font-size: 12px; padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+    .ac-poa-tag { background: #1e3a5f; color: #60a5fa; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; }
+    .ac-flags { font-size: 12px; color: #94a3b8; margin-bottom: 6px; line-height: 1.6; }
+    .ac-flag-key { color: #e2e8f0; font-weight: 500; }
+    .ac-flag-val-false { color: #f87171; font-weight: 600; }
+    .ac-flag-val-true { color: #4ade80; font-weight: 600; }
+    .ac-outcome { font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 5px; margin-top: 4px; }
+    .ac-outcome-reject { color: #fca5a5; }
+    .ac-outcome-allow { color: #86efac; }
+    .ac-outcome-reject::before { content: "✕ "; }
+    .ac-outcome-allow::before { content: "✓ "; }
+    .ac-pass-badge { margin-left: auto; color: #22c55e; font-size: 11px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="header">
+    <div class="verdict">PASS</div>
+    <h1>API Test Report</h1>
+    <div class="meta">
+        <span>Environment: <strong>qa6</strong></span>
+        <span>Base URL: <strong>https://api-qa6.megaport.com</strong></span>
+        <span>Started: 2026-03-31 08:19:53 UTC</span>
+        <span>Duration: 83.9s</span>
+    </div>
+    <div class="stats">
+        <div class="stat"><div class="stat-value" style="color:#22c55e">36</div><div class="stat-label">Passed</div></div>
+        <div class="stat"><div class="stat-value" style="color:#ef4444">0</div><div class="stat-label">Failed</div></div>
+        <div class="stat"><div class="stat-value" style="color:#eab308">0</div><div class="stat-label">Skipped</div></div>
+        <div class="stat"><div class="stat-value">36</div><div class="stat-label">Total</div></div>
+    </div>
+</div>
+
+
+
+<div class="ac-section">
+    <h2>Acceptance Criteria — ENG-29954</h2>
+    <div class="ac-grid">
+
+        <div class="ac-card">
+            <div class="ac-card-header">
+                <span class="ac-num">AC-1</span>
+                <span class="ac-pass-badge">PASS</span>
+            </div>
+            <div class="ac-flags">
+                <span class="ac-flag-key">ALLOW_XCON_CONFIG_ENABLED</span> — <span class="ac-flag-val-false">False</span><br>
+                <span class="ac-flag-key">MEGAPORT_SUPPORTED</span> — <span class="ac-flag-val-true">True</span>
+            </div>
+            <div class="ac-outcome ac-outcome-reject">Should throw validation exception</div>
+        </div>
+
+        <div class="ac-card">
+            <div class="ac-card-header">
+                <span class="ac-num">AC-2</span>
+                <span class="ac-pass-badge">PASS</span>
+            </div>
+            <div class="ac-flags">
+                <span class="ac-flag-key">ALLOW_XCON_CONFIG_ENABLED</span> — <span class="ac-flag-val-true">True</span><br>
+                <span class="ac-flag-key">MEGAPORT_SUPPORTED</span> — <span class="ac-flag-val-true">True</span>
+            </div>
+            <div class="ac-outcome ac-outcome-allow">Should allow cross-connect order</div>
+        </div>
+
+        <div class="ac-card">
+            <div class="ac-card-header">
+                <span class="ac-num">AC-3</span>
+                <span class="ac-pass-badge">PASS</span>
+            </div>
+            <div class="ac-flags">
+                <span class="ac-flag-key">ALLOW_XCON_CONFIG_ENABLED</span> — <span class="ac-flag-val-false">False</span><br>
+                <span class="ac-flag-key">PARTNER_SUPPORTED</span> — <span class="ac-flag-val-true">True</span>
+            </div>
+            <div class="ac-outcome ac-outcome-reject">Should throw validation exception</div>
+        </div>
+
+        <div class="ac-card">
+            <div class="ac-card-header">
+                <span class="ac-num">AC-4</span>
+                <span class="ac-poa-tag">POA</span>
+                <span class="ac-pass-badge">PASS</span>
+            </div>
+            <div class="ac-flags">
+                <span class="ac-flag-key">ALLOW_XCON_CONFIG_ENABLED</span> — <span class="ac-flag-val-false">False</span><br>
+                <span class="ac-flag-key">MEGAPORT_SUPPORTED</span> — <span class="ac-flag-val-true">True</span>
+            </div>
+            <div class="ac-outcome ac-outcome-reject">Should throw validation exception while order fulfilment</div>
+        </div>
+
+        <div class="ac-card">
+            <div class="ac-card-header">
+                <span class="ac-num">AC-5</span>
+                <span class="ac-poa-tag">POA</span>
+                <span class="ac-pass-badge">PASS</span>
+            </div>
+            <div class="ac-flags">
+                <span class="ac-flag-key">ALLOW_XCON_CONFIG_ENABLED</span> — <span class="ac-flag-val-true">True</span><br>
+                <span class="ac-flag-key">MEGAPORT_SUPPORTED</span> — <span class="ac-flag-val-true">True</span>
+            </div>
+            <div class="ac-outcome ac-outcome-allow">Should allow cross-connect order while order fulfilment</div>
+        </div>
+
+        <div class="ac-card">
+            <div class="ac-card-header">
+                <span class="ac-num">AC-6</span>
+                <span class="ac-poa-tag">POA</span>
+                <span class="ac-pass-badge">PASS</span>
+            </div>
+            <div class="ac-flags">
+                <span class="ac-flag-key">ALLOW_XCON_CONFIG_ENABLED</span> — <span class="ac-flag-val-false">False</span><br>
+                <span class="ac-flag-key">PARTNER_SUPPORTED</span> — <span class="ac-flag-val-true">True</span>
+            </div>
+            <div class="ac-outcome ac-outcome-reject">Should throw validation exception while order fulfilment</div>
+        </div>
+
+    </div>
+</div>
+
+<div class="section">
+    <h2>Test Suites (4)</h2>
+    
+        <details class="suite" >
+            <summary>
+                <span class="suite-verdict" style="color:#22c55e">PASS</span>
+                <span class="suite-name">01_poa_megaport_supported.yml</span>
+                <span class="suite-meta">user: staff_admin | ff: unchanged | 12p/0f | 27.5s</span>
+            </summary>
+            <p class="suite-desc">ENG-29954 — POA XCon order eligibility for MEGAPORT_SUPPORTED MA (AC-4, AC-5)</p>
+            <table class="steps-table">
+                <thead><tr><th>Status</th><th>Type</th><th>Description</th><th>Duration</th><th>Details</th></tr></thead>
+                <tbody>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-sql">SQL</span></td>
+                    <td>Reset staff_admin and ma_user passwords and disable TOTP</td>
+                    <td class="mono">2500ms</td>
+                    <td class="details-cell"></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-sql">SQL</span></td>
+                    <td>Clear j_person_mfa rows for staff_admin and ma_user</td>
+                    <td class="mono">1125ms</td>
+                    <td class="details-cell"></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-sql">SQL</span></td>
+                    <td>Disable enforcemfa for Toyota MA (cid 3212) to allow order placement</td>
+                    <td class="mono">1047ms</td>
+                    <td class="details-cell"></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">PUT</span></td>
+                    <td>Precondition — set ALLOW_XCON_ORDER_ENABLED=false on MEGAPORT_SUPPORTED MA</td>
+                    <td class="mono">1797ms</td>
+                    <td class="details-cell"><code>/v2/company/1e59f5a7-51e3-4761-9d1e-73071ea6d479/settings</code><br>Status: 200 (expected 200)<br><span class="resp-label">message:</span> <span class="resp-neutral">Company config updated ok</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">DELETE</span></td>
+                    <td>Clear company config cache</td>
+                    <td class="mono">1813ms</td>
+                    <td class="details-cell"><code>/v3/companyConfig/cache</code><br>Status: 200 (expected 200)<br><span class="resp-label">message:</span> <span class="resp-neutral">Company Configs have been removed from cache.</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">POST</span></td>
+                    <td>AC-4 — POA order with XCon add-on, flag=false → 400 validation exception</td>
+                    <td class="mono">1922ms</td>
+                    <td class="details-cell"><code>/v4/networkdesign/buy</code><br>Status: 400 (expected 400)<br><span class="resp-label">message:</span> <span class="resp-error">Validation failed — Cross connect ordering is not available for this managed account. MEGAPORT_SUPPORTED and ALLOW_XCON_ORDER must both be enabled.</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">PUT</span></td>
+                    <td>Set ALLOW_XCON_ORDER_ENABLED=true on MEGAPORT_SUPPORTED MA</td>
+                    <td class="mono">2140ms</td>
+                    <td class="details-cell"><code>/v2/company/1e59f5a7-51e3-4761-9d1e-73071ea6d479/settings</code><br>Status: 200 (expected 200)<br><span class="resp-label">message:</span> <span class="resp-neutral">Company config updated ok</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">DELETE</span></td>
+                    <td>Clear company config cache after enabling flag</td>
+                    <td class="mono">1766ms</td>
+                    <td class="details-cell"><code>/v3/companyConfig/cache</code><br>Status: 200 (expected 200)<br><span class="resp-label">message:</span> <span class="resp-neutral">Company Configs have been removed from cache.</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">POST</span></td>
+                    <td>AC-5 — POA order with XCon add-on, flag=true → 200 order allowed</td>
+                    <td class="mono">2984ms</td>
+                    <td class="details-cell"><code>/v4/networkdesign/buy</code><br>Status: 200 (expected 200)<br><span class="resp-label">message:</span> <span class="resp-success">MEGAPORT [0da70ba1-5e9a-4ac9-9807-5c044b88aeed] created.</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">PUT</span></td>
+                    <td>Teardown — reset ALLOW_XCON_ORDER_ENABLED=false</td>
+                    <td class="mono">1969ms</td>
+                    <td class="details-cell"><code>/v2/company/1e59f5a7-51e3-4761-9d1e-73071ea6d479/settings</code><br>Status: 200 (expected 200)<br><span class="resp-label">message:</span> <span class="resp-neutral">Company config updated ok</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">DELETE</span></td>
+                    <td>Clear cache after teardown</td>
+                    <td class="mono">1703ms</td>
+                    <td class="details-cell"><code>/v3/companyConfig/cache</code><br>Status: 200 (expected 200)<br><span class="resp-label">message:</span> <span class="resp-neutral">Company Configs have been removed from cache.</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-sql">SQL</span></td>
+                    <td>Restore enforcemfa=true for Toyota MA (cid 3212)</td>
+                    <td class="mono">1078ms</td>
+                    <td class="details-cell"></td>
+                </tr></tbody>
+            </table>
+        </details>
+        <details class="suite" >
+            <summary>
+                <span class="suite-verdict" style="color:#22c55e">PASS</span>
+                <span class="suite-name">02_poa_partner_supported.yml</span>
+                <span class="suite-meta">user: staff_admin | ff: unchanged | 5p/0f | 11.6s</span>
+            </summary>
+            <p class="suite-desc">ENG-29954 — POA XCon order for PARTNER_SUPPORTED MA → always rejected (AC-6)</p>
+            <table class="steps-table">
+                <thead><tr><th>Status</th><th>Type</th><th>Description</th><th>Duration</th><th>Details</th></tr></thead>
+                <tbody>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-sql">SQL</span></td>
+                    <td>Reset staff_admin and partner_user passwords and disable TOTP</td>
+                    <td class="mono">1563ms</td>
+                    <td class="details-cell"></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-sql">SQL</span></td>
+                    <td>Clear j_person_mfa rows for staff_admin and partner_user</td>
+                    <td class="mono">594ms</td>
+                    <td class="details-cell"></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-sql">SQL</span></td>
+                    <td>Disable enforcemfa for GM (cid 35605) to allow order placement</td>
+                    <td class="mono">1000ms</td>
+                    <td class="details-cell"></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">POST</span></td>
+                    <td>AC-6 — POA order with XCon add-on, PARTNER_SUPPORTED MA → 400 validation exception</td>
+                    <td class="mono">2062ms</td>
+                    <td class="details-cell"><code>/v4/networkdesign/buy</code><br>Status: 400 (expected 400)<br><span class="resp-label">message:</span> <span class="resp-error">Validation failed — Cross connect ordering is not available for this managed account. MEGAPORT_SUPPORTED and ALLOW_XCON_ORDER must both be enabled.</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-sql">SQL</span></td>
+                    <td>Restore enforcemfa=true for GM (cid 35605)</td>
+                    <td class="mono">672ms</td>
+                    <td class="details-cell"></td>
+                </tr></tbody>
+            </table>
+        </details>
+        <details class="suite" >
+            <summary>
+                <span class="suite-verdict" style="color:#22c55e">PASS</span>
+                <span class="suite-name">03_addon_megaport_supported.yml</span>
+                <span class="suite-meta">user: staff_admin | ff: unchanged | 13p/0f | 30.5s</span>
+            </summary>
+            <p class="suite-desc">ENG-29954 — XCon add-on eligibility for MEGAPORT_SUPPORTED MA (AC-1, AC-2)</p>
+            <table class="steps-table">
+                <thead><tr><th>Status</th><th>Type</th><th>Description</th><th>Duration</th><th>Details</th></tr></thead>
+                <tbody>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-sql">SQL</span></td>
+                    <td>Reset staff_admin and ma_user passwords and disable TOTP</td>
+                    <td class="mono">609ms</td>
+                    <td class="details-cell"></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-sql">SQL</span></td>
+                    <td>Clear j_person_mfa rows for staff_admin and ma_user</td>
+                    <td class="mono">703ms</td>
+                    <td class="details-cell"></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-sql">SQL</span></td>
+                    <td>Disable enforcemfa for Toyota MA (cid 3212) to allow order placement</td>
+                    <td class="mono">672ms</td>
+                    <td class="details-cell"></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">PUT</span></td>
+                    <td>Precondition — set ALLOW_XCON_ORDER_ENABLED=false</td>
+                    <td class="mono">2093ms</td>
+                    <td class="details-cell"><code>/v2/company/1e59f5a7-51e3-4761-9d1e-73071ea6d479/settings</code><br>Status: 200 (expected 200)<br><span class="resp-label">message:</span> <span class="resp-neutral">Company config updated ok</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">DELETE</span></td>
+                    <td>Clear company config cache</td>
+                    <td class="mono">1703ms</td>
+                    <td class="details-cell"><code>/v3/companyConfig/cache</code><br>Status: 200 (expected 200)<br><span class="resp-label">message:</span> <span class="resp-neutral">Company Configs have been removed from cache.</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">POST</span></td>
+                    <td>Setup — create plain MEGAPORT port for addon tests (captures productUid)</td>
+                    <td class="mono">3594ms</td>
+                    <td class="details-cell"><code>/v4/networkdesign/buy</code><br>Status: 200 (expected 200)<br><span class="resp-label">message:</span> <span class="resp-success">MEGAPORT [2821fd35-aa96-495d-b25a-4ff0c9aff2b7] created.</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">POST</span></td>
+                    <td>AC-1 — XCon add-on to existing port, flag=false → 400 validation exception</td>
+                    <td class="mono">2266ms</td>
+                    <td class="details-cell"><code>/v3/product/2821fd35-aa96-495d-b25a-4ff0c9aff2b7/addon</code><br>Status: 400 (expected 400)<br><span class="resp-label">message:</span> <span class="resp-error">Cross-connect validation failed: Cross connect ordering is not available for this managed account. MEGAPORT_SUPPORTED and ALLOW_XCON_ORDER must both be enabled.</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">PUT</span></td>
+                    <td>Set ALLOW_XCON_ORDER_ENABLED=true</td>
+                    <td class="mono">2031ms</td>
+                    <td class="details-cell"><code>/v2/company/1e59f5a7-51e3-4761-9d1e-73071ea6d479/settings</code><br>Status: 200 (expected 200)<br><span class="resp-label">message:</span> <span class="resp-neutral">Company config updated ok</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">DELETE</span></td>
+                    <td>Clear company config cache after enabling flag</td>
+                    <td class="mono">1563ms</td>
+                    <td class="details-cell"><code>/v3/companyConfig/cache</code><br>Status: 200 (expected 200)<br><span class="resp-label">message:</span> <span class="resp-neutral">Company Configs have been removed from cache.</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">POST</span></td>
+                    <td>AC-2 — XCon add-on to existing port, flag=true → 201 addon created</td>
+                    <td class="mono">2515ms</td>
+                    <td class="details-cell"><code>/v3/product/2821fd35-aa96-495d-b25a-4ff0c9aff2b7/addon</code><br>Status: 201 (expected 201)<br><span class="resp-label">message:</span> <span class="resp-success">Add-On CROSS_CONNECT has been successfully created/requested.</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">PUT</span></td>
+                    <td>Teardown — reset ALLOW_XCON_ORDER_ENABLED=false</td>
+                    <td class="mono">2094ms</td>
+                    <td class="details-cell"><code>/v2/company/1e59f5a7-51e3-4761-9d1e-73071ea6d479/settings</code><br>Status: 200 (expected 200)<br><span class="resp-label">message:</span> <span class="resp-neutral">Company config updated ok</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">DELETE</span></td>
+                    <td>Clear cache after teardown</td>
+                    <td class="mono">1719ms</td>
+                    <td class="details-cell"><code>/v3/companyConfig/cache</code><br>Status: 200 (expected 200)<br><span class="resp-label">message:</span> <span class="resp-neutral">Company Configs have been removed from cache.</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-sql">SQL</span></td>
+                    <td>Restore enforcemfa=true for Toyota MA (cid 3212)</td>
+                    <td class="mono">609ms</td>
+                    <td class="details-cell"></td>
+                </tr></tbody>
+            </table>
+        </details>
+        <details class="suite" >
+            <summary>
+                <span class="suite-verdict" style="color:#22c55e">PASS</span>
+                <span class="suite-name">04_addon_partner_supported.yml</span>
+                <span class="suite-meta">user: staff_admin | ff: unchanged | 6p/0f | 14.2s</span>
+            </summary>
+            <p class="suite-desc">ENG-29954 — XCon add-on for PARTNER_SUPPORTED MA (MEGAPORT_SUPPORTED=false) → always rejected (AC-3)</p>
+            <table class="steps-table">
+                <thead><tr><th>Status</th><th>Type</th><th>Description</th><th>Duration</th><th>Details</th></tr></thead>
+                <tbody>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-sql">SQL</span></td>
+                    <td>Reset staff_admin and partner_user passwords and disable TOTP</td>
+                    <td class="mono">610ms</td>
+                    <td class="details-cell"></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-sql">SQL</span></td>
+                    <td>Clear j_person_mfa rows for staff_admin and partner_user</td>
+                    <td class="mono">1078ms</td>
+                    <td class="details-cell"></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-sql">SQL</span></td>
+                    <td>Disable enforcemfa for GM (cid 35605) to allow order placement</td>
+                    <td class="mono">609ms</td>
+                    <td class="details-cell"></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">POST</span></td>
+                    <td>Setup — create plain MEGAPORT port for GM addon test (captures productUid)</td>
+                    <td class="mono">3078ms</td>
+                    <td class="details-cell"><code>/v4/networkdesign/buy</code><br>Status: 200 (expected 200)<br><span class="resp-label">message:</span> <span class="resp-success">MEGAPORT [504398d2-beee-4fc4-a7ea-144952ebb186] created.</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">POST</span></td>
+                    <td>AC-3 — XCon add-on, PARTNER_SUPPORTED MA (MEGAPORT_SUPPORTED=false) → 400 validation exception</td>
+                    <td class="mono">1781ms</td>
+                    <td class="details-cell"><code>/v3/product/504398d2-beee-4fc4-a7ea-144952ebb186/addon</code><br>Status: 400 (expected 400)<br><span class="resp-label">message:</span> <span class="resp-error">Cross-connect validation failed: Cross connect ordering is not available for this managed account. MEGAPORT_SUPPORTED and ALLOW_XCON_ORDER must both be enabled.</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-sql">SQL</span></td>
+                    <td>Restore enforcemfa=true for GM (cid 35605)</td>
+                    <td class="mono">703ms</td>
+                    <td class="details-cell"></td>
+                </tr></tbody>
+            </table>
+        </details>
+</div>
+
+<div class="footer">
+    Generated by api-tester runner — 2026-03-31 08:21:17 UTC
+</div>
+</body>
+</html>
