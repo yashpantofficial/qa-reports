@@ -81,13 +81,13 @@
         <span>Environment: <strong>qa6</strong></span>
         <span>Base URL: <strong>https://api-qa6.megaport.com</strong></span>
         <span>Started: 2026-03-31 08:19:53 UTC</span>
-        <span>Duration: 83.9s</span>
+        <span>Duration: 118.2s</span>
     </div>
     <div class="stats">
-        <div class="stat"><div class="stat-value" style="color:#22c55e">36</div><div class="stat-label">Passed</div></div>
+        <div class="stat"><div class="stat-value" style="color:#22c55e">49</div><div class="stat-label">Passed</div></div>
         <div class="stat"><div class="stat-value" style="color:#ef4444">0</div><div class="stat-label">Failed</div></div>
         <div class="stat"><div class="stat-value" style="color:#eab308">0</div><div class="stat-label">Skipped</div></div>
-        <div class="stat"><div class="stat-value">36</div><div class="stat-label">Total</div></div>
+        <div class="stat"><div class="stat-value">49</div><div class="stat-label">Total</div></div>
     </div>
 </div>
 
@@ -172,11 +172,40 @@
             <div class="ac-outcome ac-outcome-reject">Should throw validation exception while order fulfilment</div>
         </div>
 
+        <div class="ac-card">
+            <div class="ac-card-header">
+                <span class="ac-num">AC-7</span>
+                <span class="ac-poa-tag">POA</span>
+                <span class="ac-poa-tag" style="background:#1a3a2a;color:#4ade80;">PIMC</span>
+                <span class="ac-pass-badge">PASS</span>
+            </div>
+            <div class="ac-flags">
+                <span class="ac-flag-key">ALLOW_XCON_CONFIG_ENABLED</span> — <span class="ac-flag-val-false">False</span><br>
+                <span class="ac-flag-key">PARTNER/MEGAPORT_SUPPORTED</span> — <span class="ac-flag-val-false">Any</span><br>
+                <span class="ac-flag-key">X-Call-Context</span> — <span class="ac-flag-val-true">Set (PIMC)</span>
+            </div>
+            <div class="ac-outcome ac-outcome-allow">PIMC bypasses eligibility — order allowed (POA path)</div>
+        </div>
+
+        <div class="ac-card">
+            <div class="ac-card-header">
+                <span class="ac-num">AC-8</span>
+                <span class="ac-poa-tag" style="background:#1a3a2a;color:#4ade80;">PIMC</span>
+                <span class="ac-pass-badge">PASS</span>
+            </div>
+            <div class="ac-flags">
+                <span class="ac-flag-key">ALLOW_XCON_CONFIG_ENABLED</span> — <span class="ac-flag-val-false">False</span><br>
+                <span class="ac-flag-key">PARTNER/MEGAPORT_SUPPORTED</span> — <span class="ac-flag-val-false">Any</span><br>
+                <span class="ac-flag-key">X-Call-Context</span> — <span class="ac-flag-val-true">Set (PIMC)</span>
+            </div>
+            <div class="ac-outcome ac-outcome-allow">PIMC bypasses eligibility — add-on created (add-on path)</div>
+        </div>
+
     </div>
 </div>
 
 <div class="section">
-    <h2>Test Suites (4)</h2>
+    <h2>Test Suites (5)</h2>
     
         <details class="suite" >
             <summary>
@@ -478,10 +507,115 @@
                 </tr></tbody>
             </table>
         </details>
+
+        <details class="suite" >
+            <summary>
+                <span class="suite-verdict" style="color:#22c55e">PASS</span>
+                <span class="suite-name">05_pimc.yml</span>
+                <span class="suite-meta">user: staff_admin | ff: unchanged | 13p/0f | 34.2s</span>
+            </summary>
+            <p class="suite-desc">ENG-29954 — PIMC bypasses XCon eligibility gates (AC-7, AC-8)</p>
+            <table class="steps-table">
+                <thead><tr><th>Status</th><th>Type</th><th>Description</th><th>Duration</th><th>Details</th></tr></thead>
+                <tbody>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-sql">SQL</span></td>
+                    <td>Reset passwords and disable TOTP for staff_admin, pimc_megaport_user, pimc_partner_user</td>
+                    <td class="mono">1282ms</td>
+                    <td class="details-cell"></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-sql">SQL</span></td>
+                    <td>Clear j_person_mfa rows for all PIMC users</td>
+                    <td class="mono">562ms</td>
+                    <td class="details-cell"></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-sql">SQL</span></td>
+                    <td>Disable enforcemfa for opti9tech partner (cid 2039) and NRI partner (cid 43298)</td>
+                    <td class="mono">641ms</td>
+                    <td class="details-cell"></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">PUT</span></td>
+                    <td>Pair 1 precondition — set ALLOW_XCON_ORDER_ENABLED=false on MEGAPORT_SUPPORTED child</td>
+                    <td class="mono">1968ms</td>
+                    <td class="details-cell"><code>/v2/company/e483c8e6-.../settings</code><br>Status: 200 (expected 200)<br><span class="resp-label">message:</span> <span class="resp-neutral">Company config updated ok</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">DELETE</span></td>
+                    <td>Clear company config cache</td>
+                    <td class="mono">1937ms</td>
+                    <td class="details-cell"><code>/v3/companyConfig/cache</code><br>Status: 200 (expected 200)<br><span class="resp-label">message:</span> <span class="resp-neutral">Company Configs have been removed from cache.</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">POST</span></td>
+                    <td>AC-7a — PIMC POA with XCon, MEGAPORT_SUPPORTED child, flag=false → 200</td>
+                    <td class="mono">2984ms</td>
+                    <td class="details-cell"><code>/v4/networkdesign/buy</code><br>Status: 200 (expected 200)<br><span class="resp-label">message:</span> <span class="resp-success">MEGAPORT [292c664f-0200-443a-931a-61a8240b567c] created.</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">POST</span></td>
+                    <td>AC-8a setup — create plain MEGAPORT port for PIMC add-on test (MEGAPORT_SUPPORTED child)</td>
+                    <td class="mono">3187ms</td>
+                    <td class="details-cell"><code>/v4/networkdesign/buy</code><br>Status: 200 (expected 200)<br><span class="resp-label">message:</span> <span class="resp-success">MEGAPORT [8c9c5fec-aea0-44ed-82ec-cb8bdd844e88] created.</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">POST</span></td>
+                    <td>AC-8a — PIMC add-on XCon, MEGAPORT_SUPPORTED child, flag=false → 201</td>
+                    <td class="mono">2594ms</td>
+                    <td class="details-cell"><code>/v3/product/8c9c5fec-.../addon</code><br>Status: 201 (expected 201)<br><span class="resp-label">message:</span> <span class="resp-success">Add-On CROSS_CONNECT has been successfully created/requested.</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">DELETE</span></td>
+                    <td>Clear company config cache before pair 2</td>
+                    <td class="mono">1703ms</td>
+                    <td class="details-cell"><code>/v3/companyConfig/cache</code><br>Status: 200 (expected 200)<br><span class="resp-label">message:</span> <span class="resp-neutral">Company Configs have been removed from cache.</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">POST</span></td>
+                    <td>AC-7b — PIMC POA with XCon, PARTNER_SUPPORTED child (MEGAPORT_SUPPORTED=false) → 200</td>
+                    <td class="mono">3031ms</td>
+                    <td class="details-cell"><code>/v4/networkdesign/buy</code><br>Status: 200 (expected 200)<br><span class="resp-label">message:</span> <span class="resp-success">MEGAPORT [3e7ffff0-0d4d-4030-aecb-536ebfbbd0fa] created.</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">POST</span></td>
+                    <td>AC-8b setup — create plain MEGAPORT port for PIMC add-on test (PARTNER_SUPPORTED child)</td>
+                    <td class="mono">2969ms</td>
+                    <td class="details-cell"><code>/v4/networkdesign/buy</code><br>Status: 200 (expected 200)<br><span class="resp-label">message:</span> <span class="resp-success">MEGAPORT [e3712260-b367-4b7f-afde-0e0947e154f7] created.</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-http">POST</span></td>
+                    <td>AC-8b — PIMC add-on XCon, PARTNER_SUPPORTED child (MEGAPORT_SUPPORTED=false) → 201</td>
+                    <td class="mono">2344ms</td>
+                    <td class="details-cell"><code>/v3/product/e3712260-.../addon</code><br>Status: 201 (expected 201)<br><span class="resp-label">message:</span> <span class="resp-success">Add-On CROSS_CONNECT has been successfully created/requested.</span><br><span class="resp-terms">terms: This data is subject to the Acceptable Use Policy https://www.megaport.com/legal/acceptable-use-policy</span></td>
+                </tr>
+                <tr class="step-row step-pass">
+                    <td style="color:#22c55e;font-weight:600">PASS</td>
+                    <td><span class="badge badge-sql">SQL</span></td>
+                    <td>Restore enforcemfa for opti9tech (cid 2039) and NRI (cid 43298)</td>
+                    <td class="mono">578ms</td>
+                    <td class="details-cell"></td>
+                </tr>
+                </tbody>
+            </table>
+        </details>
 </div>
 
 <div class="footer">
-    Generated by api-tester runner — 2026-03-31 08:21:17 UTC
+    Generated by api-tester runner — 2026-03-31 11:47:53 UTC
 </div>
 </body>
 </html>
